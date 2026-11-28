@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T13:57:18.817Z",
+  "generatedAt": "2026-11-28T14:57:23.895Z",
   "stats": [
     {
       "metric": "coo_repo_prs_merged",
       "label": "pull requests merged into my COO's codebase since June 17, 2026",
       "value": 1066,
-      "asOf": "2026-11-28T13:57:18.817Z",
+      "asOf": "2026-11-28T14:57:23.895Z",
       "source": "GitHub search API"
     },
     {
       "metric": "prs_merged_last_7d",
       "label": "pull requests merged across my projects in the last 7 days",
-      "value": 87,
-      "asOf": "2026-11-28T13:57:18.817Z",
+      "value": 88,
+      "asOf": "2026-11-28T14:57:23.895Z",
       "source": "GitHub search API"
     }
   ]
