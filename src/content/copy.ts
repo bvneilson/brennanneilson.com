@@ -104,7 +104,7 @@ export const copy = {
     heading: 'Every tested claim and how it did on its latest run',
     lede: [
       'Every night, a browser test walks through each claim below. It checks each one at desktop size and at phone size, and a claim only passes if it really works at both!',
-      'When a claim fails, or its last pass is more than 48 hours old, its card comes off the home page. It comes back as soon as it passes again! Failures stay listed here so you can see them too. Thanks so much for checking my work, I really appreciate you taking the time!',
+      'When a claim fails, or its last pass is more than 48 hours old, its card comes off the home page. It comes back as soon as it passes again! Failures stay listed here so you can see them too.',
     ],
     of: 'of',
     passing: 'passing',
@@ -120,7 +120,7 @@ export const copy = {
       missing: 'not run yet',
     },
     staleNote:
-      'Stale means the last pass is more than 48 hours old, or it tested an older wording of the claim. Either way, it needs a fresh pass!',
+      'Stale means the last pass is more than 48 hours old, or it tested an older wording of the claim.',
     siteName: 'brennanneilson.com',
     unavailable: 'Verification is temporarily unavailable.',
     unavailableMore: 'The results will show up here as soon as they load!',

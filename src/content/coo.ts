@@ -85,7 +85,7 @@ export const coo = {
     ],
   },
   closing: {
-    body: "Thanks so much for reading, I really appreciate it! If you're curious, every project on this site makes one claim, and a browser test checks it every night.",
+    body: 'Every project on this site makes one claim, and a browser test checks it every night.',
     link: 'See how each one did on its latest run',
   },
 };

@@ -35,13 +35,13 @@ I'm a senior software engineer with 10 years of shipping production web apps. I 
 *Dec 2023 – Apr 2024*
 
 - Built React and TypeScript UI for a customer-facing web app on a Supabase backend.
-- Worked with product on scope and requirements as part of a cross-functional agile team.
+- Worked with product on scope and requirements so frontend work matched what the business actually needed.
 
 ### Rakuten Advertising · Software Engineer
 *Mar 2022 – May 2023*
 
 - Tech lead on one advertising-tooling project, working on its features, bug fixes, and releases in Vue (Nuxt, Vuetify) and TypeScript.
-- Built a JSON diffing tool on the fast-json-patch package.
+- Built a JSON diffing tool on the fast-json-patch package to make config changes reviewable.
 - Reviewed code, wrote technical specs, and helped ship bi-weekly releases with multidisciplinary teams.
 
 ### Homie · UI Developer
@@ -58,7 +58,7 @@ I'm a senior software engineer with 10 years of shipping production web apps. I 
 ### Elite IT Partners · Application Developer
 *Jun 2016 – Apr 2017*
 
-- Built enterprise web applications in PHP, MySQL, and JavaScript, including features that informed C-level decisions.
+- Built enterprise web applications in PHP, MySQL, and JavaScript, including reporting features that informed C-level decisions.
 
 ## Selected project
 
