@@ -1,5 +1,11 @@
 export const siteName = "Brennan Neilson";
 
+/** The canonical origin. Metadata, the sitemap and JSON-LD build absolute URLs from it. */
+export const SITE_URL = "https://brennanneilson.com";
+
+/** Every page on the site. The sitemap lists them, and the site walk fails unless its crawl reaches each one. */
+export const PAGE_PATHS = ["/", "/coo", "/resume", "/verified"] as const;
+
 export const GITHUB_URL = "https://github.com/bvneilson";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/brennanneilson";
 export const BRENNAN_BUILDS_URL = "https://brennanbuilds.dev";

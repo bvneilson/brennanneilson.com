@@ -31,6 +31,17 @@ test("/resume page module exports a component and renders per request", async ()
   expect(mod.revalidate).toBeUndefined();
 });
 
+// The share image reads its fonts from the repo with node:fs. That is safe only because it renders
+// once, at build time, and never per request.
+const BUILD_TIME_ONLY = ["app/opengraph-image.tsx"];
+
+test("the share image is static, so its font reads run at build time only", async () => {
+  for (const f of BUILD_TIME_ONLY) {
+    const mod = (await import(`../src/${f}`)) as Record<string, unknown>;
+    expect(mod.dynamic, f).toBe("force-static");
+  }
+});
+
 // R29: pages and their imports stay pure. truth/ holds the walk CLI, which pulls node:fs.
 test("nothing under src/ imports truth/ or a node: builtin", async () => {
   const { readdirSync, readFileSync } = await import("node:fs");
@@ -41,6 +52,6 @@ test("nothing under src/ imports truth/ or a node: builtin", async () => {
   for (const f of files) {
     const src = readFileSync(join(dir, f), "utf8");
     expect(src, f).not.toMatch(/from\s+['"](?:[./]*\/)?truth\//);
-    expect(src, f).not.toMatch(/from\s+['"]node:/);
+    if (!BUILD_TIME_ONLY.includes(f)) expect(src, f).not.toMatch(/from\s+['"]node:/);
   }
 });
