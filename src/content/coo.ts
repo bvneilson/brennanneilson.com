@@ -8,13 +8,13 @@ export const coo = {
   meta: {
     title: 'The COO',
     description:
-      'How my AI COO takes a real order all the way to a verified live site, and two things that broke along the way.',
+      'How my AI COO takes an order for a website all the way to a verified live site, and two things that broke along the way.',
   },
   label: 'Case study',
   heading: 'The COO',
   lede: [
-    "The COO is a team of AI agents I designed and run on my own time. It takes a real customer order for a website and drives it all the way to a verified live site!",
-    'Along the way it writes a build brief, hands the work to a Claude Code agent, deploys it, and checks the result before it marks the order complete. Running it taught me that agents are unreliable narrators of their own success. So it verifies their work against real system state.',
+    "The COO is a team of AI agents I designed and run on my own time. It takes a customer's order for a website and drives it all the way to a verified live site!",
+    'Along the way it writes a build brief, hands the work to a Claude Code agent, deploys it, and checks the result before it marks the order complete. Running it taught me that agents are unreliable narrators of their own success, so it verifies their work against real system state.',
   ],
   stackLabel: 'Built with',
   stack: [
@@ -28,7 +28,7 @@ export const coo = {
     label: "How it's built",
     heading: 'Every order takes the same five steps',
     intro:
-      'The engineering that mattered was the trust layer, not the prompting. A build only counts once something other than the agent that built it says it works!',
+      'A build only counts once something other than the agent that built it says it works! You can follow an order through each step below.',
     listLabel: 'How an order moves through the COO',
     steps: [
       { name: 'Order', body: 'A customer orders a website.' },
@@ -36,11 +36,11 @@ export const coo = {
       { name: 'Build', body: 'A Claude Code agent builds the site from the brief, and the COO deploys it.' },
       {
         name: 'Verify',
-        body: "Deterministic checks test the deployed result against real system state. The agent's own report of success doesn't count.",
+        body: "Deterministic checks test the deployed result against real system state, so the agent's own report of success doesn't count.",
       },
       { name: 'Live', body: 'The order is marked complete only after those checks pass.' },
     ],
-    trustLabel: 'The trust layer',
+    trustLabel: 'The safety checks',
     trust: [
       'An LLM judge scores each build against its brief before anything becomes customer-orderable.',
       'A separate reconciler is the only part of the system allowed to flip that switch.',
@@ -49,38 +49,38 @@ export const coo = {
   },
   numbers: {
     label: 'Live numbers',
-    heading: 'The work, counted live from GitHub',
+    heading: 'The work, counted live',
     intro:
-      'My Mac counts these on GitHub and publishes them here. Each number shows its source and exact time when you hover over it. If one gets more than a week old, it comes off the page!',
+      "My Mac counts the GitHub numbers and publishes them here. If one gets more than a week old, it comes off the page! The products number comes straight from the nightly browser tests, and it only counts projects that passed in the last 48 hours. You can hover over any number to see where it came from!",
     unavailable: "The live numbers aren't available right now. They'll be back as soon as they load!",
   },
   incidents: {
     label: 'What broke',
     heading: 'Two things that broke, and how I fixed them',
     fixLabel: 'The fix',
-    lessonLabel: 'Lesson',
+    lessonLabel: 'What I learned',
     stories: [
       {
         title: 'The night thousands of orphaned processes froze my Mac',
         when: 'July 2, 2026',
         body: [
-          'The COO runs Claude Code agents headless to build and verify sites. Each agent starts its own MCP servers as child processes. When an agent hit its timeout, I killed the agent and nothing else.',
+          'The COO runs Claude Code agents headless to build and verify sites. Each agent starts its own MCP servers as child processes. When an agent hit its timeout, the COO killed the agent and nothing else.',
           "Its MCP servers kept running with no parent. Over hours they piled up into the thousands, until the Mac couldn't fork another process and froze.",
         ],
-        fix: 'Every agent now starts in its own process group, and a timeout signals the whole group. The children go down with their parent.',
+        fix: 'Every agent now starts in its own process group, and a timeout signals the whole group, so its children go down with it.',
         later:
-          "On October 29 it came back another way. The shells an agent starts run in process groups of their own, so they outlived it too, and the 16 GB Mac hit a load of 202! Now a kill takes a snapshot of the agent's whole process tree and stops everything in it.",
-        lesson: 'Kill the tree, not the parent.',
+          "On October 29 it came back in a really sneaky way. The shells an agent starts run in process groups of their own, so they outlived it too, and the 16 GB Mac hit a load of 202! Now a kill takes a snapshot of the agent's whole process tree and stops everything in it.",
+        lesson: 'When you stop an agent, you really have to stop everything it started too!',
       },
       {
         title: 'The 200 OK that was a parked page',
         when: '',
         body: [
-          "A storefront domain returned 200 OK while it served a registrar's parked page. A health check that only looked at status codes called the site healthy. There was no store there at all!",
+          "A storefront domain returned 200 OK while it served a registrar's parked page. A health check that only looked at status codes called the site healthy. There really was no store there at all!",
         ],
-        fix: 'No project here counts as verified on a status code. Each one gets a browser test that walks through its claim, every night, at desktop and phone sizes.',
+        fix: 'No project here counts as verified on a status code, so each one gets a browser test that walks through its claim, every night, at desktop and phone sizes.',
         later: '',
-        lesson: 'A 200 OK only means the server answered.',
+        lesson: "A 200 OK only tells you the server answered, so now a real browser checks what's actually on the page!",
       },
     ],
   },

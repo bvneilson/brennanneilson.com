@@ -16,7 +16,7 @@ const RESUME_ONLY = ['67e5a3025bc013d09e3a1e6659f2e53efc7d137272ffe72b6dc8344f57
 describe('src/content/resume.md', () => {
   it('has a valid reviewedAt in its front-matter (R37)', () => {
     const reviewedAt = readReviewedAt(md);
-    expect(reviewedAt).toBe('2026-11-23');
+    expect(reviewedAt).toBe('2026-11-30');
     expect(Number.isNaN(Date.parse(reviewedAt as string))).toBe(false);
   });
 

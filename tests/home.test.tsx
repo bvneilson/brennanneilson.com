@@ -174,7 +174,9 @@ describe('home', () => {
   });
 
   it('shows the experience section between the work and contact sections', () => {
-    render(<HomePage resume={RESUME} truth={truth()} stats={stats()} now={NOW} />);
+    // On the resume's own review day, so the section is fresh whatever reviewedAt says.
+    const reviewDay = new Date(Date.parse(RESUME.reviewedAt) + 15 * HOUR);
+    render(<HomePage resume={RESUME} truth={truth()} stats={stats()} now={reviewDay} />);
     const ids = [...document.querySelectorAll('main section[id]')].map((s) => s.id);
     expect(ids.indexOf('experience')).toBeGreaterThan(ids.indexOf('work'));
     expect(ids.indexOf('experience')).toBe(ids.indexOf('contact') - 1);

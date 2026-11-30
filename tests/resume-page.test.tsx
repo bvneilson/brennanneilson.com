@@ -73,7 +73,7 @@ describe('/resume', () => {
 
   it('says when it was last reviewed', () => {
     render(<ResumePage resume={RESUME} sourceHash={HASH} now={CURRENT} />);
-    expect(screen.getByText(line(/^Reviewed Nov 23, 2026$/))).toBeTruthy();
+    expect(screen.getByText(line(/^Reviewed Nov 30, 2026$/))).toBeTruthy();
   });
 
   it('still shows the resume when a review is due', () => {
@@ -100,7 +100,7 @@ describe('home experience section', () => {
       expect(section.getByText(e.title)).toBeTruthy();
       expect(section.getByText(e.when as string)).toBeTruthy();
     }
-    expect(section.getByText(line(/reviewed Nov 23, 2026$/))).toBeTruthy();
+    expect(section.getByText(line(/reviewed Nov 30, 2026$/))).toBeTruthy();
     expect(section.getByRole('link', { name: /full resume/i }).getAttribute('href')).toBe('/resume');
     expect(pdfLinks()).toHaveLength(1);
   });
