@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { expect, SITE_URL, test } from './fixtures.ts';
-import { OPEN_SOURCE_REPO } from '../src/content/site.ts';
+import { OPEN_SOURCE_REPO, PAGE_PATHS } from '../src/content/site.ts';
 
 // The self-walk, one test per clause of SITE_CLAIM: every link works, the resume PDF downloads,
 // and nothing errors. "Nothing errors" is the guard in fixtures.ts, which fails a walk on any
@@ -9,12 +9,6 @@ import { OPEN_SOURCE_REPO } from '../src/content/site.ts';
 
 /** Hosts that answer bots with 999/403. Their links must be well-formed https, and nothing more. */
 const BOT_BLOCKING_HOSTS = ['linkedin.com', 'www.linkedin.com'];
-
-/**
- * Every page the site has. The crawl must reach each one, so a page that loses its last link
- * can't silently drop out of the "nothing errors" check.
- */
-const PAGES = ['/', '/coo', '/resume', '/verified'];
 
 const origin = new URL(SITE_URL).origin;
 
@@ -44,6 +38,18 @@ async function crawl(page: Page): Promise<{ pages: string[]; outbound: string[] 
     );
     expect.soft(overflow, `horizontal overflow (px) on ${url}`).toBeLessThanOrEqual(0);
 
+    // The share image is a link too. Its URL is absolute on the canonical domain, which may not be
+    // the host under test, so only its path is fetched, from the origin being walked.
+    const ogImages = await page
+      .locator('meta[property="og:image"]')
+      .evaluateAll((tags) => tags.map((t) => t.getAttribute('content') ?? ''));
+    expect.soft(ogImages.length, `og:image on ${url}`).toBeGreaterThan(0);
+    for (const src of ogImages) {
+      const image = await page.request.get(`${origin}${new URL(src, url).pathname}`);
+      expect.soft(image.status(), `og:image ${src} on ${url}`).toBe(200);
+      expect.soft(image.headers()['content-type'], `og:image ${src} on ${url}`).toBe('image/png');
+    }
+
     const hrefs = await page.locator('a[href]').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
     for (const href of hrefs) {
       const u = new URL(href);
@@ -62,7 +68,8 @@ async function crawl(page: Page): Promise<{ pages: string[]; outbound: string[] 
 test.describe('site', () => {
   test('every internal link works, with no errors and no horizontal overflow', async ({ page }) => {
     const { pages } = await crawl(page);
-    expect(pages).toEqual(expect.arrayContaining(PAGES.map((p) => `${origin}${p}`)));
+    // The crawl must reach every page, so one that loses its last link can't drop out of the check.
+    expect(pages).toEqual(expect.arrayContaining(PAGE_PATHS.map((p) => `${origin}${p}`)));
   });
 
   test('the resume PDF downloads', async ({ page }) => {

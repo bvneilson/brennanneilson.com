@@ -1,24 +1,25 @@
 import Link from 'next/link';
 import { coo } from '../content/coo.ts';
-import type { Stats } from '../content/types.ts';
-import { visibleStats } from '../lib/visibility.ts';
+import { projects } from '../content/projects.ts';
+import type { Stats, TruthResults } from '../content/types.ts';
+import { visibleProjects, visibleStats } from '../lib/visibility.ts';
 import { ArrowRightIcon, CheckIcon } from './icons.tsx';
 import { Notice } from './notice.tsx';
-import { StatTile } from './proof-strip.tsx';
+import { hasLiveTiles, LiveTiles } from './proof-strip.tsx';
 
 /**
  * The COO case study: what it is, how an order moves through it, its live numbers, and two
  * incidents with their fixes. No screenshots of the COO's own screens (R35): the diagram is real
  * text, and the numbers are the home page's tiles, which hide when their source goes stale.
  */
-export function CooPage({ stats, now }: { stats: Stats | null; now: Date }) {
+export function CooPage({ truth, stats, now }: { truth: TruthResults | null; stats: Stats | null; now: Date }) {
   return (
     <main id="main">
       <div className="wrap">
         <Intro />
       </div>
       <Diagram />
-      <Numbers stats={stats} now={now} />
+      <Numbers truth={truth} stats={stats} now={now} />
       <Incidents />
       <section aria-label={coo.closing.link} className="wrap pt-24 sm:pt-32">
         <div className="flex flex-col gap-4 border-t border-ink pt-8 sm:flex-row sm:items-baseline sm:justify-between">
@@ -109,9 +110,9 @@ function Diagram() {
   );
 }
 
-function Numbers({ stats, now }: { stats: Stats | null; now: Date }) {
+function Numbers({ truth, stats, now }: { truth: TruthResults | null; stats: Stats | null; now: Date }) {
   const { numbers } = coo;
-  const shown = visibleStats(stats, now);
+  const tiles = { stats: visibleStats(stats, now), projects: visibleProjects(projects, truth, now) };
   return (
     <section aria-labelledby="numbers-heading" className="wrap pt-24 sm:pt-32">
       <div className="grid gap-6 lg:grid-cols-12">
@@ -125,16 +126,12 @@ function Numbers({ stats, now }: { stats: Stats | null; now: Date }) {
           {numbers.intro}
         </p>
       </div>
-      {shown.length === 0 ? (
-        <Notice>{numbers.unavailable}</Notice>
+      {hasLiveTiles(tiles) ? (
+        <div className="mt-12 sm:mt-16">
+          <LiveTiles {...tiles} now={now} />
+        </div>
       ) : (
-        <ul className="mt-12 grid gap-x-10 gap-y-2 sm:mt-16 md:grid-cols-3">
-          {shown.map((s, i) => (
-            <li key={s.metric} className="rise" style={{ animationDelay: `${120 + i * 90}ms` }}>
-              <StatTile stat={s} now={now} />
-            </li>
-          ))}
-        </ul>
+        <Notice>{numbers.unavailable}</Notice>
       )}
     </section>
   );
