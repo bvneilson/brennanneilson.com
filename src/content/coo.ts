@@ -49,9 +49,9 @@ export const coo = {
   },
   numbers: {
     label: 'Live numbers',
-    heading: 'The work, counted live from GitHub',
+    heading: 'The work, counted live',
     intro:
-      'My Mac counts these on GitHub and publishes them here. Each number shows its source and exact time when you hover over it. If one gets more than a week old, it comes off the page!',
+      "My Mac counts the GitHub numbers and publishes them here. If one gets more than a week old, it comes off the page! The products number comes straight from the nightly browser tests, and it only counts projects that passed in the last 48 hours. You can hover over any number to see where it came from!",
     unavailable: "The live numbers aren't available right now. They'll be back as soon as they load!",
   },
   incidents: {
@@ -76,7 +76,7 @@ export const coo = {
         title: 'The 200 OK that was a parked page',
         when: '',
         body: [
-          "A storefront domain returned 200 OK while it served a registrar's parked page. A health check that only looked at status codes called the site healthy. There was no store there at all!",
+          "A storefront domain returned 200 OK while it served a registrar's parked page. A health check that only looked at status codes called the site healthy. There really was no store there at all!",
         ],
         fix: 'No project here counts as verified on a status code, so each one gets a browser test that walks through its claim, every night, at desktop and phone sizes.',
         later: '',
