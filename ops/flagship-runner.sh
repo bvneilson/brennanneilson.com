@@ -1,14 +1,15 @@
 #!/bin/bash
 # Stats runner for the Mac launchd job (see ops/README.md).
 # Pulls main into a dedicated clone, installs deps only when the lockfile
-# changed, then runs scripts/publish-stats.ts with the newest Node 24.
+# changed, then runs scripts/publish-stats.ts and scripts/truth-freshness.ts
+# with the newest Node 24. Both always run, and the exit is non-zero if either failed.
 #
 # No login shell and no sourcing of ~/.zshenv or ~/.zshrc. Never prints env or argv.
 #
 # Env knobs:
 #   FLAGSHIP_RUNNER_DIR      clone to run from (default $HOME/flagship-runner)
 #   FLAGSHIP_RUNNER_SKIP_PULL=1   TESTS ONLY. Skip fetch and pull.
-#   FLAGSHIP_RUNNER_DRY_RUN=1     TESTS ONLY. Print node and script paths, do not publish.
+#   FLAGSHIP_RUNNER_DRY_RUN=1     TESTS ONLY. Print node and script paths, run neither script.
 set -euo pipefail
 
 RUNNER_DIR="${FLAGSHIP_RUNNER_DIR:-$HOME/flagship-runner}"
@@ -40,10 +41,15 @@ if [ "$before" != "$after" ] || [ ! -d "$RUNNER_DIR/node_modules" ]; then
 fi
 
 SCRIPT="$RUNNER_DIR/scripts/publish-stats.ts"
+GUARD="$RUNNER_DIR/scripts/truth-freshness.ts"
 if [ "${FLAGSHIP_RUNNER_DRY_RUN:-}" = "1" ]; then
   echo "node=$NODE_BIN"
   echo "script=$SCRIPT"
+  echo "guard=$GUARD"
   exit 0
 fi
 cd "$RUNNER_DIR"
-exec "$NODE_BIN" "$SCRIPT"
+failed=0
+"$NODE_BIN" "$SCRIPT" || failed=1
+"$NODE_BIN" "$GUARD" || failed=1
+exit "$failed"
