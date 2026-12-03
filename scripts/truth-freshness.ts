@@ -45,27 +45,29 @@ export function parseRuns(text: string): Run[] {
 
 const hoursAgo = (iso: string, now: Date) => `${((now.getTime() - Date.parse(iso)) / HOUR_MS).toFixed(1)}h ago`
 
+/** Conclusions that mean the walks ran. cancelled, skipped and timed_out do not count. */
+const FINISHED = new Set(['success', 'failure'])
+
 /**
- * Dispatch only when the newest successful run started more than 30h ago, no run is
- * queued, waiting or in progress, and no workflow_dispatch run was created in the last 6h.
- * The last check is what keeps the guard from dispatching every hour, with no state file.
+ * Dispatch only when the last finished run (success or failure) started more than 30h ago,
+ * no run is queued, waiting or in progress, and no workflow_dispatch run was created in the
+ * last 6h. A failing walk counts as finished: the nightly and its issue handle that, not a re-run.
+ * The 6h check is what keeps the guard from dispatching every hour, with no state file.
  */
 export function decide(runs: Run[], now: Date): Decision {
   const t = now.getTime()
-  const success = runs
-    .filter((r) => r.status === 'completed' && r.conclusion === 'success')
+  const last = runs
+    .filter((r) => r.status === 'completed' && FINISHED.has(r.conclusion))
     .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0]
-  if (success && t - Date.parse(success.startedAt) <= STALE_AFTER_MS) {
-    return { dispatch: false, reason: `newest success started ${hoursAgo(success.startedAt, now)}` }
-  }
-  const stale = success
-    ? `newest success started ${hoursAgo(success.startedAt, now)}`
-    : `no success in the last ${runs.length} runs`
+  const lastRun = last
+    ? `last finished run (${last.conclusion}) started ${hoursAgo(last.startedAt, now)}`
+    : `no finished run in the last ${runs.length} runs`
+  if (last && t - Date.parse(last.startedAt) <= STALE_AFTER_MS) return { dispatch: false, reason: lastRun }
   const inFlight = runs.find((r) => r.status !== 'completed')
-  if (inFlight) return { dispatch: false, reason: `${stale}, but a run is ${inFlight.status}` }
+  if (inFlight) return { dispatch: false, reason: `${lastRun}, but a run is ${inFlight.status}` }
   const recent = runs.find((r) => r.event === 'workflow_dispatch' && t - Date.parse(r.createdAt) < DISPATCH_COOLDOWN_MS)
-  if (recent) return { dispatch: false, reason: `${stale}, but a dispatched run was created ${hoursAgo(recent.createdAt, now)}` }
-  return { dispatch: true, reason: `${stale}, nothing in flight, no dispatch in 6h` }
+  if (recent) return { dispatch: false, reason: `${lastRun}, but a dispatched run was created ${hoursAgo(recent.createdAt, now)}` }
+  return { dispatch: true, reason: `${lastRun}, nothing in flight, no dispatch in 6h` }
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message.split('\n')[0] : 'unknown error')

@@ -22,7 +22,7 @@ The walks are read-only against production, and the guard in `truth/fixtures.ts`
 
 The numbers under the hero and on `/coo` are counts and timestamps only. A launchd job on my Mac runs `scripts/publish-stats.ts` every hour, which runs a few GitHub search queries and pushes the counts to `stats.json` on the `site-stats` branch. The queries stay in a private config on my Mac, and `ops/stats-config.example.json` shows you its shape if you'd like to set up your own!
 
-That same job on my Mac also runs `scripts/truth-freshness.ts`, because GitHub sometimes starts the nightly run hours late. It starts one nightly run when the newest successful run started more than 30 hours ago, no run is queued or in progress, and no manual run was started in the last 6 hours.
+That same job on my Mac also runs `scripts/truth-freshness.ts`, because GitHub sometimes starts the nightly run hours late. It starts one nightly run when the last finished run started more than 30 hours ago, no run is queued or in progress, and no manual run was started in the last 6 hours. A run counts as finished when its walks passed or failed.
 
 Every number carries its source and the time it was counted, and you can see both when you hover over a number! Any GitHub count more than 7 days old comes off the page. The products tile counts the cards with a fresh pass from the last 48 hours, straight from the nightly results.
 

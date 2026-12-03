@@ -30,15 +30,15 @@ function mockGh(listOutput: string, opts: { dispatchThrows?: boolean } = {}) {
 }
 
 describe('decide', () => {
-  it('fresh: skips when the newest success started under 30h ago', () => {
+  it('fresh: skips when the last finished run started under 30h ago', () => {
     const d = decide([run(7.3)], NOW)
     expect(d.dispatch).toBe(false)
-    expect(d.reason).toBe('newest success started 7.3h ago')
+    expect(d.reason).toBe('last finished run (success) started 7.3h ago')
   })
 
   it('stale and nothing in flight: dispatches', () => {
     const d = decide([run(31), run(55)], NOW)
-    expect(d).toEqual({ dispatch: true, reason: 'newest success started 31.0h ago, nothing in flight, no dispatch in 6h' })
+    expect(d).toEqual({ dispatch: true, reason: 'last finished run (success) started 31.0h ago, nothing in flight, no dispatch in 6h' })
   })
 
   it('stale with one run in flight: skips', () => {
@@ -51,24 +51,33 @@ describe('decide', () => {
     expect(decide([run(0.1, { status, conclusion: '' }), run(40)], NOW).dispatch).toBe(false)
   })
 
-  it('stale with a dispatch created 2h ago: skips, even when that run failed', () => {
-    const d = decide([run(2, { event: 'workflow_dispatch', conclusion: 'failure' }), run(31)], NOW)
+  it('stale with a dispatch created 2h ago: skips, even when that run was cancelled', () => {
+    const d = decide([run(2, { event: 'workflow_dispatch', conclusion: 'cancelled' }), run(31)], NOW)
     expect(d.dispatch).toBe(false)
-    expect(d.reason).toContain('a dispatched run was created 2.0h ago')
+    expect(d.reason).toBe('last finished run (success) started 31.0h ago, but a dispatched run was created 2.0h ago')
   })
 
   it('a dispatch older than 6h does not block a new one', () => {
-    expect(decide([run(7, { event: 'workflow_dispatch', conclusion: 'failure' }), run(31)], NOW).dispatch).toBe(true)
+    expect(decide([run(7, { event: 'workflow_dispatch', conclusion: 'cancelled' }), run(31)], NOW).dispatch).toBe(true)
   })
 
-  it('a recent scheduled run that failed does not count as a success or as a dispatch', () => {
-    const d = decide([run(1, { conclusion: 'failure' }), run(31)], NOW)
-    expect(d.dispatch).toBe(true)
+  it('a failed run 2h ago counts as fresh, even when the last success was 40h ago', () => {
+    const d = decide([run(2, { conclusion: 'failure' }), run(40)], NOW)
+    expect(d).toEqual({ dispatch: false, reason: 'last finished run (failure) started 2.0h ago' })
   })
 
-  it('treats no success at all as stale', () => {
-    const d = decide([run(40, { conclusion: 'failure' })], NOW)
-    expect(d).toEqual({ dispatch: true, reason: 'no success in the last 1 runs, nothing in flight, no dispatch in 6h' })
+  it('only cancelled runs in the last 40h: dispatches', () => {
+    const d = decide([run(3, { conclusion: 'cancelled' }), run(20, { conclusion: 'cancelled' }), run(41)], NOW)
+    expect(d).toEqual({ dispatch: true, reason: 'last finished run (success) started 41.0h ago, nothing in flight, no dispatch in 6h' })
+  })
+
+  it.each(['cancelled', 'skipped', 'timed_out'])('a %s run 1h ago does not count as fresh', (conclusion) => {
+    expect(decide([run(1, { conclusion }), run(31)], NOW).dispatch).toBe(true)
+  })
+
+  it('treats no finished run at all as stale', () => {
+    const d = decide([run(10, { conclusion: 'cancelled' }), run(40, { conclusion: 'timed_out' })], NOW)
+    expect(d).toEqual({ dispatch: true, reason: 'no finished run in the last 2 runs, nothing in flight, no dispatch in 6h' })
   })
 
   it('a dispatched run that succeeded counts as fresh', () => {
@@ -103,7 +112,7 @@ describe('parseRuns', () => {
 describe('guard', () => {
   it('fresh: lists once and does not dispatch', () => {
     const { gh, calls } = mockGh(JSON.stringify([run(7.3)]))
-    expect(guard(gh, NOW)).toEqual({ ok: true, line: 'skip, newest success started 7.3h ago' })
+    expect(guard(gh, NOW)).toEqual({ ok: true, line: 'skip, last finished run (success) started 7.3h ago' })
     expect(calls).toEqual([LIST_ARGS])
   })
 
@@ -122,7 +131,7 @@ describe('guard', () => {
   })
 
   it('stale and dispatched 2h ago: does not dispatch', () => {
-    const { gh, calls } = mockGh(JSON.stringify([run(2, { event: 'workflow_dispatch', conclusion: 'failure' }), run(31)]))
+    const { gh, calls } = mockGh(JSON.stringify([run(2, { event: 'workflow_dispatch', conclusion: 'cancelled' }), run(31)]))
     expect(guard(gh, NOW).line).toMatch(/^skip, /)
     expect(calls).toEqual([LIST_ARGS])
   })
@@ -191,7 +200,7 @@ describe('scripts/truth-freshness.ts CLI, with a fake gh first on PATH', () => {
     writeFileSync(runsFile, JSON.stringify([{ status: 'completed', conclusion: 'success', event: 'schedule', createdAt: old, startedAt: old }]))
     const r = cli()
     expect(r.status).toBe(0)
-    expect(r.stdout).toMatch(/^\S+Z truth-freshness: dispatched, newest success started 40\.0h ago, nothing in flight, no dispatch in 6h\n$/)
+    expect(r.stdout).toMatch(/^\S+Z truth-freshness: dispatched, last finished run \(success\) started 40\.0h ago, nothing in flight, no dispatch in 6h\n$/)
     expect(readFileSync(ghLog, 'utf8')).toBe(`${LIST_ARGS.join(' ')}\n${DISPATCH_ARGS.join(' ')}\n`)
   })
 
@@ -200,7 +209,7 @@ describe('scripts/truth-freshness.ts CLI, with a fake gh first on PATH', () => {
     writeFileSync(runsFile, JSON.stringify([{ status: 'completed', conclusion: 'success', event: 'schedule', createdAt: recent, startedAt: recent }]))
     const r = cli()
     expect(r.status).toBe(0)
-    expect(r.stdout).toMatch(/truth-freshness: skip, newest success started 2\.0h ago\n$/)
+    expect(r.stdout).toMatch(/truth-freshness: skip, last finished run \(success\) started 2\.0h ago\n$/)
     expect(readFileSync(ghLog, 'utf8')).toBe(`${LIST_ARGS.join(' ')}\n`)
   })
 })
